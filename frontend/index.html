@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-Pesa Statement Analyzer</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+                <h1>M-Pesa Analyzer</h1>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-view="upload">Upload</button>
+                <button class="nav-btn" data-view="statements">Statements</button>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload View -->
+            <section id="upload-view" class="view active">
+                <div class="upload-container">
+                    <div class="upload-area" id="upload-area">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <h2>Upload M-Pesa Statement</h2>
+                        <p>Drag & drop your PDF statement here or click to browse</p>
+                        <input type="file" id="file-input" accept=".pdf" hidden>
+                        <button class="btn btn-primary" id="browse-btn">Choose File</button>
+                    </div>
+
+                    <!-- Password Modal (shown when PDF is encrypted) -->
+                    <div class="password-modal" id="password-modal" style="display: none;">
+                        <div class="modal-content">
+                            <h3>Password Required</h3>
+                            <p>This PDF is password-protected. Please enter the password:</p>
+                            <input type="password" id="pdf-password" placeholder="Enter PDF password">
+                            <div class="modal-actions">
+                                <button class="btn btn-secondary" id="cancel-password">Cancel</button>
+                                <button class="btn btn-primary" id="submit-password">Unlock</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div class="upload-progress" id="upload-progress" style="display: none;">
+                        <div class="progress-info">
+                            <span class="file-name" id="uploading-filename"></span>
+                            <span class="progress-percent" id="progress-percent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <p class="status-text" id="status-text">Uploading...</p>
+                    </div>
+                </div>
+
+                <!-- Recent Uploads -->
+                <div class="recent-uploads" id="recent-uploads">
+                    <h3>Recent Uploads</h3>
+                    <div class="uploads-list" id="uploads-list">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statements View -->
+            <section id="statements-view" class="view">
+                <div class="statements-header">
+                    <h2>Your Statements</h2>
+                    <div class="filter-controls">
+                        <select id="status-filter">
+                            <option value="">All Status</option>
+                            <option value="analyzed">Analyzed</option>
+                            <option value="completed">Completed</option>
+                            <option value="pending_password">Pending Password</option>
+                            <option value="pending">Pending</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="statements-grid" id="statements-grid">
+                    <!-- Populated by JavaScript -->
+                </div>
+
+                <!-- Statement Detail Modal -->
+                <div class="statement-modal" id="statement-modal" style="display: none;">
+                    <div class="modal-overlay" id="modal-overlay"></div>
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3 id="modal-title">Statement Details</h3>
+                            <button class="close-btn" id="close-modal">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="tabs">
+                                <button class="tab-btn active" data-tab="analysis">AI Analysis</button>
+                                <button class="tab-btn" data-tab="info">Info</button>
+                                <button class="tab-btn" data-tab="text">Extracted Text</button>
+                                <button class="tab-btn" data-tab="transactions">Transactions</button>
+                            </div>
+                            
+                            <div class="tab-content" id="tab-analysis">
+                                <div id="tab-analysis-content">
+                                    <!-- Populated by JavaScript -->
+                                </div>
+                            </div>
+                            
+                            <div class="tab-content" id="tab-info" style="display: none;">
+                                <div class="info-grid" id="statement-info">
+                                    <!-- Populated by JavaScript -->
+                                </div>
+                                <div class="action-buttons">
+                                    <button class="btn btn-primary" id="parse-btn">Parse Transactions</button>
+                                    <button class="btn btn-danger" id="delete-btn">Delete</button>
+                                </div>
+                            </div>
+                            
+                            <div class="tab-content" id="tab-text" style="display: none;">
+                                <div class="text-container">
+                                    <pre id="extracted-text"></pre>
+                                </div>
+                            </div>
+                            
+                            <div class="tab-content" id="tab-transactions" style="display: none;">
+                                <div class="transactions-summary" id="transactions-summary">
+                                    <!-- Populated by JavaScript -->
+                                </div>
+                                <div class="transactions-table-container">
+                                    <table class="transactions-table" id="transactions-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Receipt</th>
+                                                <th>Type</th>
+                                                <th>Details</th>
+                                                <th>In</th>
+                                                <th>Out</th>
+                                                <th>Balance</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="transactions-body">
+                                            <!-- Populated by JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
